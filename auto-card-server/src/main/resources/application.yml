@@ -1,0 +1,63 @@
+# ===================================================================
+# StanAutoCard Spring Boot 3 主服务核心配置（遵守全中文注释规范）
+# ===================================================================
+server:
+  # 容器内部监听地址与端口（生产环境由前置双端口 Nginx 反代至 127.0.0.1:18080）
+  port: ${SERVER_PORT:18080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: stan-auto-card
+  datasource:
+    # SQLite WAL 并发日志模式与锁等待超时配置，避免异步更新阶段锁冲突
+    url: jdbc:sqlite:${STAN_DB_PATH:./data/sqlite/stan_autocard.db}?journal_mode=WAL&busy_timeout=10000&synchronous=NORMAL&foreign_keys=ON
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite 单写者模型最佳实践：固定单连接串行化写入，彻底消除 SQLITE_BUSY
+      maximum-pool-size: 1
+      minimum-idle: 1
+      connection-timeout: 30000
+      pool-name: StanSqliteHikariPool
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    open-in-view: false
+    hibernate:
+      # 表结构统一由幂等 schema.sql 维护，确保生产升级平滑可控
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      encoding: UTF-8
+  jackson:
+    time-zone: ${TZ:Asia/Shanghai}
+    default-property-inclusion: non_null
+
+stan:
+  security:
+    # 初始管理员账号（首次空库启动时写入）
+    admin-username: ${ADMIN_USERNAME:admin}
+    # 初始管理员密码（生产环境由 kejilion 部署脚本随机生成不少于 12 位口令）
+    admin-password: ${ADMIN_PASSWORD:StanAutoCard_Dev_2026!}
+    # 主加密密钥（用于加密数据库中存储的上游 API 密钥及签发后台令牌）
+    secret-encryption-key: ${SECRET_ENCRYPTION_KEY:U3RhbkF1dG9DYXJkRGV2U2VjcmV0S2V5MzJCeXRlc1hZWlo=}
+    # 是否强制校验前置双端口 Nginx 注入的网关区域请求头（容器内启用）
+    enforce-gateway-zone: ${ENFORCE_GATEWAY_ZONE:false}
+  storage:
+    # SQLite 数据库文件路径（用于在数据源初始化前自动创建父级目录）
+    db-path: ${STAN_DB_PATH:./data/sqlite/stan_autocard.db}
+
+logging:
+  level:
+    root: INFO
+    com.stanautocard: INFO
+  file:
+    name: ${STAN_LOG_FILE:./data/logs/stan-auto-card.log}

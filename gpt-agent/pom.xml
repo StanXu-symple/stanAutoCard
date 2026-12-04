@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gpt-agent 模块：OpenAI GPT Plus/Pro 代充业务扩展样板模块（仅依赖 agent-common） -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stanautocard</groupId>
+        <artifactId>stan-auto-card-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>gpt-agent</artifactId>
+    <packaging>jar</packaging>
+    <name>StanAutoCard GPT Agent</name>
+    <description>OpenAI GPT 代充流程独立扩展样板模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stanautocard</groupId>
+            <artifactId>agent-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,26 @@
+# ============================================================================
+# StanAutoCard Docker Compose 生产编排配置（深度适配 kejilion.sh 应用市场规范）
+# ============================================================================
+services:
+  stan-auto-card:
+    image: ${IMAGE_REF:-ghcr.io/stanxu-symple/stanautocard:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stan-auto-card
+    restart: unless-stopped
+    ports:
+      # 前台公共门户与三步自助代充端口（容器内 8080）
+      - "${HOST_PORT:-18083}:8080"
+      # 独立管理后台与外部上游异步回调端口（容器内 8081）
+      - "${ADMIN_HOST_PORT:-18084}:8081"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-StanAutoCard_ChangeMe_2026!}
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:-U3RhbkF1dG9DYXJkRGV2U2VjcmV0S2V5MzJCeXRlc1hZWlo=}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms64m -Xmx256m}
+      ENFORCE_GATEWAY_ZONE: "true"
+    volumes:
+      # 持久化挂载 SQLite（WAL 模式）与运行日志目录
+      - "${STANAUTOCARD_HOST_DATA_DIR:-./data}:/app/data"

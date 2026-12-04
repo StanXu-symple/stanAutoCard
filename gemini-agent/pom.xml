@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gemini-agent 模块：Google Gemini Pro/Ultra 代充具体业务能力实现（仅依赖 agent-common） -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stanautocard</groupId>
+        <artifactId>stan-auto-card-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>gemini-agent</artifactId>
+    <packaging>jar</packaging>
+    <name>StanAutoCard Gemini Agent</name>
+    <description>Google Gemini 代充流程独立业务实现模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.stanautocard</groupId>
+            <artifactId>agent-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

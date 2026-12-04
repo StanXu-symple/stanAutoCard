@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- agent-common 模块：定义代充流程统一抽象接口、契约模型、枚举常量与注册管理中心 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stanautocard</groupId>
+        <artifactId>stan-auto-card-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>agent-common</artifactId>
+    <packaging>jar</packaging>
+    <name>StanAutoCard Agent Common</name>
+    <description>代充 Agent 统一抽象接口与注册管理核心模块</description>
+
+    <dependencies>
+        <!-- Spring 核心容器注解支持，用于自动发现与装配各具体 Agent 模块 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+        <!-- JSON 序列化能力，用于通用远程 HTTP 驱动与步骤快照编解码 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- 日志门面 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- 单元测试支持 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

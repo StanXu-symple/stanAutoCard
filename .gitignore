@@ -1,0 +1,32 @@
+# ========================
+# StanAutoCard Git 忽略规则
+# ========================
+
+# Maven 编译产物
+target/
+*.jar
+*.war
+*.nar
+*.ear
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 运行时数据卷与本地环境变量（含敏感密钥与 SQLite WAL 文件）
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.env
+.env.local
+
+# IDE 与操作系统临时文件
+.idea/
+*.iml
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc

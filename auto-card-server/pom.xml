@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- auto-card-server 主应用模块：组装各代充 Agent 模块，提供 SQLite 持久化、门户与后台 API -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.stanautocard</groupId>
+        <artifactId>stan-auto-card-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>auto-card-server</artifactId>
+    <packaging>jar</packaging>
+    <name>StanAutoCard Server</name>
+    <description>卡密自动核销门户与后台管理 Spring Boot 3 主服务</description>
+
+    <dependencies>
+        <!-- 引入统一 Agent 抽象层与各独立业务 Agent 模块 -->
+        <dependency>
+            <groupId>com.stanautocard</groupId>
+            <artifactId>agent-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stanautocard</groupId>
+            <artifactId>gemini-agent</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.stanautocard</groupId>
+            <artifactId>gpt-agent</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Web 与参数校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Spring Data JPA 与 SQLite 数据库方言及驱动 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+        </dependency>
+
+        <!-- 密码哈希组件（BCrypt），不引入重量级默认表单拦截链 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 集成测试支持 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
