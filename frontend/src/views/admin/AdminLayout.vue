@@ -25,7 +25,7 @@ const navItems = [
   { path: ROUTE_PATHS.ADMIN_PLANS, label: '套餐档位管理', icon: 'layers' },
   { path: ROUTE_PATHS.ADMIN_CARDS, label: '卡密仓库管理', icon: 'key' },
   { path: ROUTE_PATHS.ADMIN_TASKS, label: '代充任务审计', icon: 'activity' },
-  { path: ROUTE_PATHS.ADMIN_AGENTS, label: 'Agent 通道配置', icon: 'cpu' },
+  { path: ROUTE_PATHS.ADMIN_AGENTS, label: '代充类型与路由', icon: 'cpu' },
   { path: ROUTE_PATHS.ADMIN_SETTINGS, label: '门户站点设置', icon: 'settings' }
 ]
 

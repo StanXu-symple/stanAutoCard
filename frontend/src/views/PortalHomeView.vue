@@ -46,10 +46,21 @@ function openBeginRechargeModal(preferredAgent?: string) {
   showRechargeModal.value = true
 }
 
-function goToWorkbench(agentCode?: string) {
-  const target = agentCode || modalAgentCode.value || overview.value?.primaryAgentCode || 'gemini'
+function navigateToAgentRoute(routePath?: string, fallbackAgentCode?: string) {
+  const agents = overview.value?.agents || []
+  let resolvedRoute = routePath || ''
+  if (!resolvedRoute) {
+    const code = fallbackAgentCode || modalAgentCode.value || overview.value?.primaryAgentCode || ''
+    const matched = agents.find((a) => a.agentCode === code)
+    resolvedRoute = matched?.routePath || (code ? `${ROUTE_PATHS.RECHARGE_BASE}/${code}` : '')
+  }
   showRechargeModal.value = false
-  router.push(`${ROUTE_PATHS.RECHARGE_BASE}/${target}`)
+  if (!resolvedRoute) return
+  if (isExternalUrl(resolvedRoute)) {
+    window.open(resolvedRoute, '_blank', 'noopener,noreferrer')
+    return
+  }
+  router.push(resolvedRoute)
 }
 
 function isExternalUrl(url?: string): boolean {
@@ -82,7 +93,7 @@ function isExternalUrl(url?: string): boolean {
             :key="agent.agentCode"
             type="button"
             class="nav-pill"
-            @click="goToWorkbench(agent.agentCode)"
+            @click="navigateToAgentRoute(agent.routePath, agent.agentCode)"
           >
             {{ agent.agentName }}
           </button>
@@ -182,7 +193,7 @@ function isExternalUrl(url?: string): boolean {
                 :key="ag.agentCode"
                 type="button"
                 class="agent-entry-chip"
-                @click="goToWorkbench(ag.agentCode)"
+                @click="navigateToAgentRoute(ag.routePath, ag.agentCode)"
               >
                 <span class="dot-online" />
                 <span>{{ ag.agentName }}</span>
@@ -303,7 +314,7 @@ function isExternalUrl(url?: string): boolean {
                     type="button"
                     class="btn btn-primary"
                     style="flex: 1"
-                    @click="goToWorkbench(plan.agentCode)"
+                    @click="navigateToAgentRoute(plan.agentRoutePath, plan.agentCode)"
                   >
                     <span>已有卡密去充值</span>
                   </button>
@@ -396,7 +407,7 @@ function isExternalUrl(url?: string): boolean {
             type="button"
             class="btn btn-primary btn-lg"
             style="width: 100%"
-            @click="goToWorkbench()"
+            @click="navigateToAgentRoute()"
           >
             <span>已有卡密，立即充值</span>
             <SvgIcon name="arrow-right" :size="17" />

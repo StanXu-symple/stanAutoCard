@@ -10,7 +10,7 @@ import SvgIcon from '@/components/SvgIcon.vue'
 import BatchCardQueryPanel from '@/components/BatchCardQueryPanel.vue'
 import { API_ENDPOINTS, ROUTE_PATHS, UI_THRESHOLDS, WORKBENCH_I18N } from '@/constants/uiConstants'
 import { usePortalStore } from '@/stores/portalStore'
-import type { AgentWorkbenchResponse, TaskProgressResponse, VerifyCardResponse } from '@/types/api'
+import type { AgentWorkbenchResponse, PublicAgentSummary, TaskProgressResponse, VerifyCardResponse } from '@/types/api'
 import { httpRequest } from '@/utils/http'
 
 const route = useRoute()
@@ -39,7 +39,7 @@ const step2Error = ref<string>('')
 const taskProgress = ref<TaskProgressResponse | null>(null)
 let pollTimer: number | null = null
 
-const agentCode = computed(() => String(route.params.agentCode || 'gemini'))
+const activeAgentCode = computed(() => workbench.value?.agentCode || String(route.params.agentCode || ''))
 const t = computed(() => WORKBENCH_I18N[portalStore.locale])
 
 function stopPolling() {
@@ -69,9 +69,16 @@ async function loadWorkbenchData() {
   pageLoading.value = true
   pageError.value = ''
   try {
-    const data = await httpRequest<AgentWorkbenchResponse>(
-      `${API_ENDPOINTS.PUBLIC_AGENT_PREFIX}${encodeURIComponent(agentCode.value)}`
-    )
+    let data: AgentWorkbenchResponse
+    if (route.params.agentCode) {
+      data = await httpRequest<AgentWorkbenchResponse>(
+        `${API_ENDPOINTS.PUBLIC_AGENT_PREFIX}${encodeURIComponent(String(route.params.agentCode))}`
+      )
+    } else {
+      data = await httpRequest<AgentWorkbenchResponse>(
+        `${API_ENDPOINTS.PUBLIC_AGENT_RESOLVE}?routePath=${encodeURIComponent(route.path)}`
+      )
+    }
     workbench.value = data
     document.title = `${data.agentName} · 自助充值系统`
     resetWorkbenchFlow()
@@ -81,6 +88,10 @@ async function loadWorkbenchData() {
       cardCodeInput.value = route.query.code.trim()
     }
   } catch (err) {
+    if (!route.params.agentCode) {
+      router.replace(ROUTE_PATHS.PORTAL_HOME)
+      return
+    }
     pageError.value = err instanceof Error ? err.message : '加载代充工作台失败'
   } finally {
     pageLoading.value = false
@@ -91,18 +102,22 @@ onMounted(loadWorkbenchData)
 onBeforeUnmount(stopPolling)
 
 watch(
-  () => route.params.agentCode,
+  () => route.path,
   () => {
     switcherOpen.value = false
     loadWorkbenchData()
   }
 )
 
-function switchAgent(targetCode: string) {
+function switchAgent(target: PublicAgentSummary) {
   switcherOpen.value = false
-  if (targetCode !== agentCode.value) {
-    router.push(`${ROUTE_PATHS.RECHARGE_BASE}/${targetCode}`)
+  if (target.agentCode === activeAgentCode.value) return
+  const targetRoute = target.routePath || `${ROUTE_PATHS.RECHARGE_BASE}/${target.agentCode}`
+  if (targetRoute.startsWith('http://') || targetRoute.startsWith('https://')) {
+    window.open(targetRoute, '_blank', 'noopener,noreferrer')
+    return
   }
+  router.push(targetRoute)
 }
 
 async function handleVerifyCard() {
@@ -119,7 +134,7 @@ async function handleVerifyCard() {
       method: 'POST',
       body: JSON.stringify({
         cardCode: trimmed,
-        expectedAgentCode: agentCode.value
+        expectedAgentCode: activeAgentCode.value
       })
     })
     verifiedCard.value = resp
@@ -248,7 +263,7 @@ function copyText(val?: string) {
               type="button"
               class="switcher-item"
               :class="{ active: ag.agentCode === workbench.agentCode }"
-              @click="switchAgent(ag.agentCode)"
+              @click="switchAgent(ag)"
             >
               <div>
                 <strong>{{ ag.agentName }}</strong>

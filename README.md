@@ -25,8 +25,9 @@ stanAutoCard
 ├── auto-card-server   # Spring Boot 3 主服务：SQLite WAL 持久化、AES-256-GCM 敏感配置加密、双端口安全拦截与后台管理
 └── frontend           # Vue 3 + Pinia + Vue Router 前端工程（接入 .agent/skills/ui-ux-pro-max 技能，Minimalist 极简风格）
 ```
-> **如何接入新的代充业务模块（例如 `claude-agent`）？**
-> 只需新建 Maven 子模块依赖 `agent-common`，编写 `@Component` 实现 `RechargeAgent` 接口并在 `auto-card-server/pom.xml` 中引入该模块依赖。系统启动时将自动发现注册该模块、自动播种默认通道配置，并在门户导航、代充工作台（`/recharge/claude`）与管理后台同步生效。
+> **如何新增或管理代充业务类型（如开启/关闭 Gemini/GPT 代充，或动态新增 Claude/Cursor 代充）？**
+> 1. **零代码后台动态新增：** 直接在管理后台「代充类型与路由」点击 **「+ 新增代充类型」**，填写编码（如 `claude`）、显示名称（如 `Claude 代充`）及跳转路由（如 `/recharge/claude` 或外部地址），系统即自动依托 `GenericConfigurableRechargeAgent` 挂载门户入口、套餐归属与三步卡密核销工作台，并支持随时一键开启或关闭任意代充入口。
+> 2. **Java 模块深度定制扩展：** 若需编写特定协议定制逻辑，也可新建 Maven 子模块依赖 `agent-common` 实现 `RechargeAgent` 接口并引入 `auto-card-server`。
 
 ### 3. 单容器双前端包 + 双端口双向物理隔离
 - **公共门户与代充端口（容器内 `8080` / 默认宿主机 `18083`）：** 仅挂载 `dist/portal` 独立前端包，仅能访问门户首页（`/`）、自助代充工作台（`/recharge/*`）与 `/api/public/**`；物理屏蔽一切管理后台路径与接口。

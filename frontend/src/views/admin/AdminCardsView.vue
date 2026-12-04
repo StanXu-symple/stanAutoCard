@@ -6,6 +6,7 @@ import { onMounted, reactive, ref } from 'vue'
 import SvgIcon from '@/components/SvgIcon.vue'
 import { API_ENDPOINTS } from '@/constants/uiConstants'
 import type {
+  AdminAgentConfigView,
   AdminCardView,
   AdminPlanView,
   BatchCardsResultResponse,
@@ -13,6 +14,7 @@ import type {
 } from '@/types/api'
 import { downloadAdminTextFile, httpRequest } from '@/utils/http'
 
+const agents = ref<AdminAgentConfigView[]>([])
 const plans = ref<AdminPlanView[]>([])
 const cardPage = ref<PageResult<AdminCardView>>({
   items: [],
@@ -24,6 +26,7 @@ const cardPage = ref<PageResult<AdminCardView>>({
 const errorMsg = ref<string>('')
 
 const filters = reactive({
+  agentCode: '',
   planId: '',
   status: '',
   keyword: '',
@@ -51,7 +54,11 @@ const importForm = reactive({
 async function loadPlansAndCards() {
   errorMsg.value = ''
   try {
-    const planList = await httpRequest<AdminPlanView[]>(API_ENDPOINTS.ADMIN_PLANS)
+    const [agentList, planList] = await Promise.all([
+      httpRequest<AdminAgentConfigView[]>(API_ENDPOINTS.ADMIN_AGENTS),
+      httpRequest<AdminPlanView[]>(API_ENDPOINTS.ADMIN_PLANS)
+    ])
+    agents.value = agentList
     plans.value = planList
     if (planList.length > 0 && !genForm.planId) {
       genForm.planId = planList[0].id
@@ -65,6 +72,7 @@ async function loadPlansAndCards() {
 
 async function fetchCards() {
   const params = new URLSearchParams()
+  if (filters.agentCode) params.set('agentCode', filters.agentCode)
   if (filters.planId) params.set('planId', filters.planId)
   if (filters.status) params.set('status', filters.status)
   if (filters.keyword.trim()) params.set('keyword', filters.keyword.trim())
@@ -116,6 +124,7 @@ async function handleImport() {
 
 async function handleExport() {
   const params = new URLSearchParams()
+  if (filters.agentCode) params.set('agentCode', filters.agentCode)
   if (filters.planId) params.set('planId', filters.planId)
   if (filters.status) params.set('status', filters.status)
   if (filters.keyword.trim()) params.set('keyword', filters.keyword.trim())
@@ -188,6 +197,11 @@ function copyBatchCodes() {
 
     <!-- 多条件筛选栏 -->
     <div class="filter-bar">
+      <select v-model="filters.agentCode" class="select-control" style="max-width: 180px" @change="triggerSearch">
+        <option value="">全部代充类型</option>
+        <option v-for="ag in agents" :key="ag.agentCode" :value="ag.agentCode">{{ ag.agentName }}</option>
+      </select>
+
       <select v-model="filters.planId" class="select-control" style="max-width: 240px" @change="triggerSearch">
         <option value="">全部套餐档位</option>
         <option v-for="p in plans" :key="p.id" :value="String(p.id)">{{ p.planName }}</option>

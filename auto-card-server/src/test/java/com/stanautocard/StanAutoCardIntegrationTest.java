@@ -11,6 +11,7 @@ import com.stanautocard.model.dto.AdminDtos;
 import com.stanautocard.model.dto.PortalDtos;
 import com.stanautocard.model.enums.AgentDriverMode;
 import com.stanautocard.model.enums.GatewayZone;
+import com.stanautocard.model.enums.PlanStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -117,8 +119,9 @@ class StanAutoCardIntegrationTest {
 
         // 将 gemini-agent 沙箱延迟调为 10ms 以加速集成测试执行
         String fastSandboxCfg = objectMapper.writeValueAsString(new AdminDtos.UpdateAgentConfigRequest(
+                null, "/recharge/gemini", null, null,
                 true, AgentDriverMode.SANDBOX, null, "secret-upstream-key", false,
-                "cb-secret-123", false, null, null, null, null, 30, 10L, 10
+                "cb-secret-123", false, null, null, null, null, null, null, 30, 10L, 10
         ));
         mockMvc.perform(put(ApiRouteConstants.ADMIN_BASE + "/agents/gemini/config")
                         .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name())
@@ -216,6 +219,83 @@ class StanAutoCardIntegrationTest {
         assertEquals("USED", batchItems.get(0).path("status").asText());
         assertEquals("UNUSED", batchItems.get(1).path("status").asText());
         assertFalse(batchItems.get(2).path("exists").asBoolean());
+
+        // 7. 验证一键关闭 GPT 代充入口与动态新增「Claude 代充」（自定义路由 /recharge/claude-vip）全链路核销
+        mockMvc.perform(patch(ApiRouteConstants.ADMIN_BASE + "/agents/gpt/toggle")
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name())
+                        .header(HttpHeaderConstants.AUTHORIZATION, HttpHeaderConstants.BEARER_PREFIX + activeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new AdminDtos.ToggleAgentRequest(false))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.enabled").value(false));
+
+        String createClaudeJson = objectMapper.writeValueAsString(new AdminDtos.CreateAgentTypeRequest(
+                "claude", "Claude 代充", "/recharge/claude-vip", "ANTHROPIC · CLAUDE",
+                "官方正版 Claude Pro / Max 自助代充", true, AgentDriverMode.SANDBOX,
+                null, null, null, "https://claude.ai/", null, null, "2分钟",
+                List.of("Claude Pro $20"), null, 30, 10L, 25
+        ));
+        mockMvc.perform(post(ApiRouteConstants.ADMIN_BASE + ApiRouteConstants.ADMIN_AGENTS)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name())
+                        .header(HttpHeaderConstants.AUTHORIZATION, HttpHeaderConstants.BEARER_PREFIX + activeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createClaudeJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.routePath").value("/recharge/claude-vip"));
+
+        // 校验门户仅暴露开启中的 gemini 与新增的 claude（gpt 已被关闭隐藏）
+        MvcResult afterTogglePortal = mockMvc.perform(get(ApiRouteConstants.PUBLIC_BASE + ApiRouteConstants.PUBLIC_PORTAL_OVERVIEW)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.PUBLIC.name()))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode visibleAgents = objectMapper.readTree(afterTogglePortal.getResponse().getContentAsString())
+                .path("data").path("agents");
+        assertEquals(2, visibleAgents.size());
+        assertEquals("gemini", visibleAgents.get(0).path("agentCode").asText());
+        assertEquals("claude", visibleAgents.get(1).path("agentCode").asText());
+        assertEquals("/recharge/claude-vip", visibleAgents.get(1).path("routePath").asText());
+
+        // 通过自定义路由 /recharge/claude-vip 解析工作台，并为 claude 创建套餐、生成卡密完成三步代充
+        mockMvc.perform(get(ApiRouteConstants.PUBLIC_BASE + "/agents/claude-vip")
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.PUBLIC.name()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.agentCode").value("claude"));
+
+        String createClaudePlan = objectMapper.writeValueAsString(new AdminDtos.SavePlanRequest(
+                "claude", "Claude Pro 月度代充", "claude_pro_20", "¥149 / 月", "新品",
+                "Claude 旗舰推理订阅", List.of("Claude 4 Sonnet/Opus"), null, PlanStatus.ACTIVE, 10
+        ));
+        MvcResult claudePlanRes = mockMvc.perform(post(ApiRouteConstants.ADMIN_BASE + ApiRouteConstants.ADMIN_PLANS)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name())
+                        .header(HttpHeaderConstants.AUTHORIZATION, HttpHeaderConstants.BEARER_PREFIX + activeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createClaudePlan))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long claudePlanId = objectMapper.readTree(claudePlanRes.getResponse().getContentAsString())
+                .path("data").path("id").asLong();
+
+        MvcResult claudeGenRes = mockMvc.perform(post(ApiRouteConstants.ADMIN_BASE + ApiRouteConstants.ADMIN_CARDS_GENERATE)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name())
+                        .header(HttpHeaderConstants.AUTHORIZATION, HttpHeaderConstants.BEARER_PREFIX + activeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new AdminDtos.GenerateCardsRequest(claudePlanId, 1, "CLD", "Claude测试"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String claudeCard = objectMapper.readTree(claudeGenRes.getResponse().getContentAsString())
+                .path("data").path("generatedCodes").get(0).asText();
+
+        MvcResult claudeSubmitRes = mockMvc.perform(post(ApiRouteConstants.PUBLIC_BASE + ApiRouteConstants.PUBLIC_SUBMIT_RECHARGE)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.PUBLIC.name())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new PortalDtos.SubmitRechargeRequest(
+                                claudeCard, "claude", Map.of(AgentSpiConstants.DEFAULT_DYNAMIC_TOKEN_KEY, "CLAUDE_SESSION_TOKEN_1234567890")
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String claudeTaskNo = objectMapper.readTree(claudeSubmitRes.getResponse().getContentAsString())
+                .path("data").path("taskNo").asText();
+        assertEquals("SUCCESS", pollUntilFinished(claudeTaskNo).path("status").asText());
     }
 
     private JsonNode pollUntilFinished(String taskNo) throws Exception {

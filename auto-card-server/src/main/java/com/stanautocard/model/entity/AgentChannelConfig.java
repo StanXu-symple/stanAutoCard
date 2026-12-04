@@ -9,8 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * 代充 Agent 模块运行时通道配置持久化实体。
- * 上游密钥与回调密钥均以 AES-256-GCM 密文落库存储。
+ * 代充业务类型与 Agent 通道配置持久化实体。
+ * 同时承载内置代码模块（gemini / gpt）与管理员在后台动态新增的自定义代充类型及路由跳转配置。
  */
 @Entity
 @Table(name = "agent_channel_configs")
@@ -19,6 +19,21 @@ public class AgentChannelConfig {
     @Id
     @Column(name = "agent_code", nullable = false)
     private String agentCode;
+
+    @Column(name = "agent_name")
+    private String agentName;
+
+    @Column(name = "brand_badge")
+    private String brandBadge;
+
+    @Column(name = "subtitle")
+    private String subtitle;
+
+    @Column(name = "route_path")
+    private String routePath;
+
+    @Column(name = "builtin_flag", nullable = false)
+    private boolean builtinFlag;
 
     @Column(name = "enabled", nullable = false)
     private boolean enabled;
@@ -48,6 +63,12 @@ public class AgentChannelConfig {
     @Column(name = "estimated_duration")
     private String estimatedDuration;
 
+    @Column(name = "highlight_badges_json", nullable = false)
+    private String highlightBadgesJson;
+
+    @Column(name = "credential_fields_json")
+    private String credentialFieldsJson;
+
     @Column(name = "timeout_seconds", nullable = false)
     private Integer timeoutSeconds;
 
@@ -66,6 +87,46 @@ public class AgentChannelConfig {
 
     public void setAgentCode(String agentCode) {
         this.agentCode = agentCode;
+    }
+
+    public String getAgentName() {
+        return agentName;
+    }
+
+    public void setAgentName(String agentName) {
+        this.agentName = agentName;
+    }
+
+    public String getBrandBadge() {
+        return brandBadge;
+    }
+
+    public void setBrandBadge(String brandBadge) {
+        this.brandBadge = brandBadge;
+    }
+
+    public String getSubtitle() {
+        return subtitle;
+    }
+
+    public void setSubtitle(String subtitle) {
+        this.subtitle = subtitle;
+    }
+
+    public String getRoutePath() {
+        return routePath;
+    }
+
+    public void setRoutePath(String routePath) {
+        this.routePath = routePath;
+    }
+
+    public boolean isBuiltinFlag() {
+        return builtinFlag;
+    }
+
+    public void setBuiltinFlag(boolean builtinFlag) {
+        this.builtinFlag = builtinFlag;
     }
 
     public boolean isEnabled() {
@@ -138,6 +199,22 @@ public class AgentChannelConfig {
 
     public void setEstimatedDuration(String estimatedDuration) {
         this.estimatedDuration = estimatedDuration;
+    }
+
+    public String getHighlightBadgesJson() {
+        return highlightBadgesJson;
+    }
+
+    public void setHighlightBadgesJson(String highlightBadgesJson) {
+        this.highlightBadgesJson = highlightBadgesJson;
+    }
+
+    public String getCredentialFieldsJson() {
+        return credentialFieldsJson;
+    }
+
+    public void setCredentialFieldsJson(String credentialFieldsJson) {
+        this.credentialFieldsJson = credentialFieldsJson;
     }
 
     public Integer getTimeoutSeconds() {

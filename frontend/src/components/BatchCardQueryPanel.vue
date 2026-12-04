@@ -67,9 +67,14 @@ async function handleQuery() {
 }
 
 function goRedeemCard(item: CardPublicStatusItem) {
-  if (!item.agentCode) return
+  const targetRoute = item.agentRoutePath || (item.agentCode ? `${ROUTE_PATHS.RECHARGE_BASE}/${item.agentCode}` : '')
+  if (!targetRoute) return
+  if (targetRoute.startsWith('http://') || targetRoute.startsWith('https://')) {
+    window.open(targetRoute, '_blank', 'noopener,noreferrer')
+    return
+  }
   router.push({
-    path: `${ROUTE_PATHS.RECHARGE_BASE}/${item.agentCode}`,
+    path: targetRoute,
     query: { code: item.cardCode }
   })
 }

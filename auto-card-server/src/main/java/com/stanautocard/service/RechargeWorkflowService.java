@@ -102,7 +102,7 @@ public class RechargeWorkflowService {
         CardKey card = cardKeyRepository.findByCardCode(normalizedCode)
                 .orElseThrow(() -> new BusinessException(HttpHeaderConstants.CODE_NOT_FOUND, MessageConstants.ERR_CARD_NOT_FOUND));
 
-        RechargeAgent agent = agentManager.getRequiredAgent(card.getAgentCode());
+        RechargeAgent agent = portalSettingService.resolveExecutableAgent(card.getAgentCode());
         String agentName = agent.descriptor().agentName();
 
         if (req.expectedAgentCode() != null && !req.expectedAgentCode().isBlank()) {
@@ -134,6 +134,7 @@ public class RechargeWorkflowService {
                 card.getLastTaskNo(),
                 card.getAgentCode(),
                 agentName,
+                portalSettingService.resolveAgentRoutePath(card.getAgentCode()),
                 plan.getId(),
                 plan.getPlanName(),
                 plan.getTierCode(),
@@ -146,7 +147,7 @@ public class RechargeWorkflowService {
      */
     @Transactional(readOnly = true)
     public PortalDtos.ValidateCredentialResponse validateCredential(PortalDtos.ValidateCredentialRequest req) {
-        RechargeAgent agent = agentManager.getRequiredAgent(req.agentCode());
+        RechargeAgent agent = portalSettingService.resolveExecutableAgent(req.agentCode());
         Map<String, String> safeCredentials = req.credentials() == null ? Map.of() : req.credentials();
         agent.validateCredentials(safeCredentials);
         return new PortalDtos.ValidateCredentialResponse(true, agent.maskCredentials(safeCredentials));
@@ -161,7 +162,7 @@ public class RechargeWorkflowService {
         CardKey card = cardKeyRepository.findByCardCode(normalizedCode)
                 .orElseThrow(() -> new BusinessException(HttpHeaderConstants.CODE_NOT_FOUND, MessageConstants.ERR_CARD_NOT_FOUND));
 
-        RechargeAgent agent = agentManager.getRequiredAgent(card.getAgentCode());
+        RechargeAgent agent = portalSettingService.resolveExecutableAgent(card.getAgentCode());
         String agentName = agent.descriptor().agentName();
 
         if (req.agentCode() != null && !req.agentCode().isBlank()
@@ -260,7 +261,7 @@ public class RechargeWorkflowService {
             String providedSecretHeader,
             String rawJsonBody
     ) {
-        RechargeAgent agent = agentManager.getRequiredAgent(agentCode);
+        RechargeAgent agent = portalSettingService.resolveExecutableAgent(agentCode);
         String expectedSecret = portalSettingService.getDecryptedCallbackSecret(agent.descriptor().agentCode());
         if (expectedSecret != null && !expectedSecret.isBlank()) {
             if (providedSecretHeader == null || !MessageDigest.isEqual(
@@ -377,7 +378,7 @@ public class RechargeWorkflowService {
             if (snapshot == null) {
                 return;
             }
-            RechargeAgent agent = agentManager.getRequiredAgent(snapshot.getAgentCode());
+            RechargeAgent agent = txTemplate.execute(status -> portalSettingService.resolveExecutableAgent(snapshot.getAgentCode()));
 
             RechargeExecutionContext context = new RechargeExecutionContext(
                     snapshot.getTaskNo(),

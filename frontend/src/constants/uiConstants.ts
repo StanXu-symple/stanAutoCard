@@ -22,6 +22,7 @@ export const ROUTE_PATHS = {
 export const API_ENDPOINTS = {
   PUBLIC_PORTAL: '/api/public/portal',
   PUBLIC_AGENT_PREFIX: '/api/public/agents/',
+  PUBLIC_AGENT_RESOLVE: '/api/public/agents-resolve',
   PUBLIC_VERIFY_CARD: '/api/public/recharge/verify-card',
   PUBLIC_VALIDATE_CREDENTIAL: '/api/public/recharge/validate-credential',
   PUBLIC_SUBMIT_RECHARGE: '/api/public/recharge/submit',

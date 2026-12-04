@@ -5,7 +5,7 @@ import RechargeWorkbenchView from '@/views/RechargeWorkbenchView.vue'
 
 /**
  * 公共门户与自助卡充专用路由表（仅打包进 dist/portal，运行于门户端口 8080）。
- * 不包含任何管理后台组件，从源码与产物层面彻底杜绝门户端口暴露后台页面。
+ * 支持标准路由 /recharge/:agentCode 以及管理员在后台自定义的任意站内代充路径。
  */
 const portalRouter = createRouter({
   history: createWebHistory(),
@@ -27,8 +27,9 @@ const portalRouter = createRouter({
       component: RechargeWorkbenchView
     },
     {
-      path: '/:pathMatch(.*)*',
-      redirect: ROUTE_PATHS.PORTAL_HOME
+      path: '/:customRoute(.*)+',
+      name: 'custom-recharge-workbench',
+      component: RechargeWorkbenchView
     }
   ]
 })

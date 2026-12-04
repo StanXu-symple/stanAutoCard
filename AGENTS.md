@@ -28,7 +28,7 @@
 代充流程服务必须严格遵循面向接口的模块化拆分，严禁在主服务模块硬编码具体业务的代充逻辑：
 - **`agent-common`（抽象契约与调度管理层）：**
   - 定义统一的代充服务 SPI 接口 `RechargeAgent`（元信息声明、动态凭据表单字段定义 `CredentialFieldSpec`、凭据合法性预检、执行代充流程、异步回调解析、健康检查）；
-  - 提供统一的 `RechargeAgentManager` 注册表与生命周期管理能力，自动发现并纳管所有在 Classpath 中注册的 `RechargeAgent` 实现；
+  - 提供统一的 `RechargeAgentManager` 注册表与通用可配置实现 `GenericConfigurableRechargeAgent`，既自动纳管 Classpath 中的内置模块，也支持管理后台零代码动态新增代充类型并配置路由跳转（如 `/recharge/gemini`、`/recharge/claude`）；
   - 不依赖任何具体上游代充业务代码，也不依赖 Web 控制层。
 - **`gemini-agent`（Google Gemini 代充实现模块）：**
   - 仅依赖 `agent-common`；

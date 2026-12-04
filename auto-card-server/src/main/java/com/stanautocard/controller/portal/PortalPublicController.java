@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -38,13 +39,23 @@ public class PortalPublicController {
     }
 
     /**
-     * 获取指定代充业务工作台（如 gemini / gpt）完整引导说明与动态凭据字段 Schema。
+     * 获取指定代充业务工作台（按编码或 /recharge/{slug} 标识）完整引导说明与动态凭据字段 Schema。
      */
     @GetMapping(ApiRouteConstants.PUBLIC_AGENT_WORKBENCH)
     public ApiResponse<PortalDtos.AgentWorkbenchResponse> getAgentWorkbench(
             @PathVariable(ApiRouteConstants.PATH_VAR_AGENT_CODE) String agentCode
     ) {
         return ApiResponse.ok(portalSettingService.getPublicAgentWorkbench(agentCode));
+    }
+
+    /**
+     * 按自定义站内路由路径（如 /claude 或 /recharge/gemini）精确解析对应代充类型工作台。
+     */
+    @GetMapping(ApiRouteConstants.PUBLIC_AGENT_RESOLVE)
+    public ApiResponse<PortalDtos.AgentWorkbenchResponse> resolveWorkbenchByRoute(
+            @RequestParam("routePath") String routePath
+    ) {
+        return ApiResponse.ok(portalSettingService.resolvePublicWorkbenchByRoute(routePath));
     }
 
     /**

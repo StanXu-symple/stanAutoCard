@@ -6,8 +6,11 @@ import com.stanautocard.model.dto.AdminDtos;
 import com.stanautocard.model.dto.ApiResponse;
 import com.stanautocard.service.PortalSettingService;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 管理后台 Agent 模块加密通道配置与门户全局站点设置控制器。
+ * 管理后台代充类型动态管理（新增、启停、路由配置、加密通道配置）与门户全局站点设置控制器。
  */
 @RestController
 @RequestMapping(ApiRouteConstants.ADMIN_BASE)
@@ -29,7 +32,7 @@ public class AdminConfigController {
     }
 
     /**
-     * 枚举全部已挂载注册的代充 Agent 模块及其通道配置。
+     * 枚举全部内置与动态新增的代充类型及其路由与通道配置。
      */
     @GetMapping(ApiRouteConstants.ADMIN_AGENTS)
     public ApiResponse<List<AdminDtos.AdminAgentConfigView>> listAgents() {
@@ -37,7 +40,28 @@ public class AdminConfigController {
     }
 
     /**
-     * 更新指定代充 Agent 模块的启停状态、驱动模式与加密上游密钥。
+     * 动态新增自定义代充业务类型（如新增 Claude 代充、Cursor 代充等）。
+     */
+    @PostMapping(ApiRouteConstants.ADMIN_AGENTS)
+    public ApiResponse<AdminDtos.AdminAgentConfigView> createAgentType(
+            @Valid @RequestBody AdminDtos.CreateAgentTypeRequest req
+    ) {
+        return ApiResponse.ok(portalSettingService.createAgentType(req));
+    }
+
+    /**
+     * 一键动态开启或关闭指定代充类型入口。
+     */
+    @PatchMapping(ApiRouteConstants.ADMIN_AGENT_TOGGLE)
+    public ApiResponse<AdminDtos.AdminAgentConfigView> toggleAgentEnabled(
+            @PathVariable(ApiRouteConstants.PATH_VAR_AGENT_CODE) String agentCode,
+            @RequestBody AdminDtos.ToggleAgentRequest req
+    ) {
+        return ApiResponse.ok(portalSettingService.toggleAgentEnabled(agentCode, req.enabled()));
+    }
+
+    /**
+     * 更新指定代充类型的名称、跳转路由、凭据字段与加密上游密钥。
      */
     @PutMapping(ApiRouteConstants.ADMIN_AGENT_CONFIG)
     public ApiResponse<AdminDtos.AdminAgentConfigView> updateAgentConfig(
@@ -45,6 +69,17 @@ public class AdminConfigController {
             @Valid @RequestBody AdminDtos.UpdateAgentConfigRequest req
     ) {
         return ApiResponse.ok(portalSettingService.updateAgentConfig(agentCode, req));
+    }
+
+    /**
+     * 删除动态新增的自定义代充类型。
+     */
+    @DeleteMapping(ApiRouteConstants.ADMIN_AGENT_BY_CODE)
+    public ApiResponse<Void> deleteAgentType(
+            @PathVariable(ApiRouteConstants.PATH_VAR_AGENT_CODE) String agentCode
+    ) {
+        portalSettingService.deleteAgentType(agentCode);
+        return ApiResponse.ok(null);
     }
 
     /**

@@ -93,6 +93,7 @@ public class CardKeyService {
                         null,
                         null,
                         null,
+                        null,
                         null
                 ));
             } else {
@@ -104,6 +105,7 @@ public class CardKeyService {
                         card.getStatus().isRedeemable(),
                         card.getAgentCode(),
                         portalSettingService.resolveAgentName(card.getAgentCode()),
+                        portalSettingService.resolveAgentRoutePath(card.getAgentCode()),
                         planNameCache.getOrDefault(card.getPlanId(), ""),
                         card.getLastTaskNo(),
                         card.getUsedAt()

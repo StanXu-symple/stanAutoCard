@@ -35,6 +35,11 @@ public interface CardKeyRepository extends JpaRepository<CardKey, Long>, JpaSpec
     long countByPlanId(Long planId);
 
     /**
+     * 统计指定代充类型下关联的卡密数量。
+     */
+    long countByAgentCode(String agentCode);
+
+    /**
      * 按卡密状态统计库存数量。
      */
     long countByStatus(CardKeyStatus status);

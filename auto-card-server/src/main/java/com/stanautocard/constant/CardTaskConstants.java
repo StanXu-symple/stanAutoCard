@@ -147,4 +147,34 @@ public final class CardTaskConstants {
      * 空 JSON 数组默认字面量。
      */
     public static final String EMPTY_JSON_ARRAY = "[]";
+
+    /**
+     * 代充类型唯一编码合法性正则（小写字母或数字开头，长度 2~32 位，仅限小写字母、数字、中划线与下划线）。
+     */
+    public static final String AGENT_CODE_PATTERN = "^[a-z0-9][a-z0-9_-]{1,31}$";
+
+    /**
+     * 外部跳转 URL 协议前缀（HTTP）。
+     */
+    public static final String HTTP_SCHEME_PREFIX = "http://";
+
+    /**
+     * 外部跳转 URL 协议前缀（HTTPS）。
+     */
+    public static final String HTTPS_SCHEME_PREFIX = "https://";
+
+    /**
+     * 动态代充类型默认预计耗时文案。
+     */
+    public static final String DEFAULT_DYNAMIC_DURATION = "通常 2-5 分钟自动完成开通";
+
+    /**
+     * 动态代充类型默认「如何充值」文案。
+     */
+    public static final String DEFAULT_DYNAMIC_HOW_TO_RECHARGE = "无需提供账号密码，粘贴一次性授权凭据即可通过官方正规通道自动完成开通。";
+
+    /**
+     * 动态代充类型默认「如何获取凭据」文案。
+     */
+    public static final String DEFAULT_DYNAMIC_HOW_TO_GET_TOKEN = "点击取号页面链接登录对应官方账号，将返回的授权 Token 或 Session 完整复制粘贴至下方输入框。";
 }

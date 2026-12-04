@@ -211,4 +211,36 @@ public final class MessageConstants {
      * 加解密初始化或解密失败异常提示。
      */
     public static final String ERR_CRYPTO_OPERATION = "敏感配置加解密处理失败，请检查 SECRET_ENCRYPTION_KEY 是否保持一致";
+
+    // ==================== 代充类型动态管理校验文案 ====================
+
+    /**
+     * 代充类型编码格式不合法提示。
+     */
+    public static final String ERR_AGENT_CODE_INVALID = "代充类型编码格式不合法（请使用 2~32 位小写字母、数字、下划线或连字符，如 claude）";
+
+    /**
+     * 代充类型编码已存在冲突提示模板。
+     */
+    public static final String ERR_AGENT_CODE_DUPLICATE = "代充类型编码 [%s] 已存在，请更换其他编码";
+
+    /**
+     * 代充类型跳转路由格式不合法提示。
+     */
+    public static final String ERR_ROUTE_PATH_INVALID = "跳转路由须以 / 开头（如 /recharge/claude）或为完整的 http(s):// 外部链接，且不能占用系统保留路径";
+
+    /**
+     * 代充类型跳转路由与其他业务冲突提示模板。
+     */
+    public static final String ERR_ROUTE_PATH_CONFLICT = "跳转路由 [%s] 已被代充类型 [%s] 占用，请设置不同的路由路径";
+
+    /**
+     * 内置代充模块禁止物理删除提示。
+     */
+    public static final String ERR_BUILTIN_AGENT_CANNOT_DELETE = "系统内置代充模块不支持物理删除；若需隐藏入口请直接关闭「启用开关」";
+
+    /**
+     * 代充类型下仍有关联套餐或卡密禁止物理删除提示模板。
+     */
+    public static final String ERR_AGENT_HAS_PLANS_OR_CARDS = "该代充类型已关联 %d 个套餐或 %d 张卡密，为保护历史数据请使用关闭入口功能而非删除";
 }

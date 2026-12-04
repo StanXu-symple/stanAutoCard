@@ -25,11 +25,12 @@ public final class PortalDtos {
     }
 
     /**
-     * 门户展示的已启用代充业务摘要。
+     * 门户展示的已启用代充业务摘要（含动态路由跳转地址 routePath）。
      */
     public record PublicAgentSummary(
             String agentCode,
             String agentName,
+            String routePath,
             String brandBadge,
             String subtitle,
             String estimatedDuration,
@@ -38,12 +39,13 @@ public final class PortalDtos {
     }
 
     /**
-     * 门户与工作台公开展示的代充套餐卡片视图。
+     * 门户与工作台公开展示的代充套餐卡片视图（含所属代充类型的跳转路由）。
      */
     public record PublicPlanView(
             Long id,
             String agentCode,
             String agentName,
+            String agentRoutePath,
             String planName,
             String tierCode,
             String priceText,
@@ -76,11 +78,12 @@ public final class PortalDtos {
     }
 
     /**
-     * 代充工作台（/recharge/:agentCode）详情响应。
+     * 代充工作台详情响应。
      */
     public record AgentWorkbenchResponse(
             String agentCode,
             String agentName,
+            String routePath,
             String brandBadge,
             String subtitle,
             String estimatedDuration,
@@ -117,6 +120,7 @@ public final class PortalDtos {
             String activeTaskNo,
             String agentCode,
             String agentName,
+            String agentRoutePath,
             Long planId,
             String planName,
             String tierCode,
@@ -201,7 +205,7 @@ public final class PortalDtos {
     }
 
     /**
-     * 批量查询单条卡密状态视图。
+     * 批量查询单条卡密状态视图（含对应代充类型路由地址以便一键跳转充值）。
      */
     public record CardPublicStatusItem(
             String cardCode,
@@ -211,6 +215,7 @@ public final class PortalDtos {
             boolean redeemable,
             String agentCode,
             String agentName,
+            String agentRoutePath,
             String planName,
             String lastTaskNo,
             String usedAt

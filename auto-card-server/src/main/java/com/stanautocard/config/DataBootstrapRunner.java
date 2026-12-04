@@ -5,6 +5,7 @@ import com.stanautocard.agent.common.model.AgentDescriptor;
 import com.stanautocard.agent.common.registry.RechargeAgentManager;
 import com.stanautocard.agent.common.spi.RechargeAgent;
 import com.stanautocard.constant.AgentSpiConstants;
+import com.stanautocard.constant.CardTaskConstants;
 import com.stanautocard.constant.ConfigKeyConstants;
 import com.stanautocard.constant.GeminiAgentConstants;
 import com.stanautocard.constant.GptAgentConstants;
@@ -25,21 +26,27 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
- * 系统首次启动幂等数据播种执行器。
- * 自动初始化管理员账户、门户站点默认配置、已注册 Agent 模块配置记录及示例套餐档位。
+ * 系统启动幂等平滑迁移与数据播种执行器。
+ * 1. 自动为存量 SQLite 数据库补齐新增的代充类型与路由字段，确保线上无损热升级；
+ * 2. 初始化管理员账户、门户默认配置、内置代充类型及示例套餐档位。
  */
 @Component
 public class DataBootstrapRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataBootstrapRunner.class);
 
+    private final JdbcTemplate jdbcTemplate;
     private final AdminAccountRepository adminAccountRepository;
     private final SystemSettingRepository systemSettingRepository;
     private final AgentChannelConfigRepository agentChannelConfigRepository;
@@ -51,6 +58,7 @@ public class DataBootstrapRunner implements ApplicationRunner {
     private final String initialAdminPassword;
 
     public DataBootstrapRunner(
+            JdbcTemplate jdbcTemplate,
             AdminAccountRepository adminAccountRepository,
             SystemSettingRepository systemSettingRepository,
             AgentChannelConfigRepository agentChannelConfigRepository,
@@ -61,6 +69,7 @@ public class DataBootstrapRunner implements ApplicationRunner {
             @Value(ConfigKeyConstants.PROP_ADMIN_USERNAME) String initialAdminUsername,
             @Value(ConfigKeyConstants.PROP_ADMIN_PASSWORD) String initialAdminPassword
     ) {
+        this.jdbcTemplate = jdbcTemplate;
         this.adminAccountRepository = adminAccountRepository;
         this.systemSettingRepository = systemSettingRepository;
         this.agentChannelConfigRepository = agentChannelConfigRepository;
@@ -75,15 +84,41 @@ public class DataBootstrapRunner implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws Exception {
+        migrateAgentChannelTableColumnsIfNeeded();
         seedInitialAdminIfAbsent();
         seedPortalSettingsIfAbsent();
-        seedRegisteredAgentConfigsIfAbsent();
+        seedOrUpgradeBuiltinAgentConfigs();
         seedDefaultPlansIfEmpty();
     }
 
     /**
-     * 空库首次启动时创建初始管理员账户，并开启首次登录强制改密保护。
+     * 检查存量 SQLite 表结构并自动补齐动态代充类型与路由列，保证旧库升级零中断。
      */
+    private void migrateAgentChannelTableColumnsIfNeeded() {
+        Set<String> existingCols = new HashSet<>();
+        jdbcTemplate.query("PRAGMA table_info(agent_channel_configs)", rs -> {
+            String colName = rs.getString("name");
+            if (colName != null) {
+                existingCols.add(colName.toLowerCase(Locale.ROOT));
+            }
+        });
+
+        addColumnIfAbsent(existingCols, "agent_name", "ALTER TABLE agent_channel_configs ADD COLUMN agent_name TEXT");
+        addColumnIfAbsent(existingCols, "brand_badge", "ALTER TABLE agent_channel_configs ADD COLUMN brand_badge TEXT");
+        addColumnIfAbsent(existingCols, "subtitle", "ALTER TABLE agent_channel_configs ADD COLUMN subtitle TEXT");
+        addColumnIfAbsent(existingCols, "route_path", "ALTER TABLE agent_channel_configs ADD COLUMN route_path TEXT");
+        addColumnIfAbsent(existingCols, "builtin_flag", "ALTER TABLE agent_channel_configs ADD COLUMN builtin_flag INTEGER NOT NULL DEFAULT 0");
+        addColumnIfAbsent(existingCols, "highlight_badges_json", "ALTER TABLE agent_channel_configs ADD COLUMN highlight_badges_json TEXT NOT NULL DEFAULT '[]'");
+        addColumnIfAbsent(existingCols, "credential_fields_json", "ALTER TABLE agent_channel_configs ADD COLUMN credential_fields_json TEXT");
+    }
+
+    private void addColumnIfAbsent(Set<String> existingCols, String colName, String ddl) {
+        if (!existingCols.contains(colName)) {
+            jdbcTemplate.execute(ddl);
+            log.info("已完成 SQLite 平滑结构升级，新增字段: agent_channel_configs.{}", colName);
+        }
+    }
+
     private void seedInitialAdminIfAbsent() {
         if (adminAccountRepository.count() > 0) {
             return;
@@ -103,9 +138,6 @@ public class DataBootstrapRunner implements ApplicationRunner {
         log.info("已完成初始管理员账号播种: username={}（首次登录须修改初始密码）", username);
     }
 
-    /**
-     * 按配置键逐项检查并写入缺失的门户默认配置项，不覆盖用户已自定义的配置。
-     */
     private void seedPortalSettingsIfAbsent() {
         String now = TimeFormatUtils.nowStandard();
         saveSettingIfMissing(ConfigKeyConstants.SITE_BRAND_NAME, PortalSeedConstants.DEFAULT_BRAND_NAME, now);
@@ -129,34 +161,71 @@ public class DataBootstrapRunner implements ApplicationRunner {
     }
 
     /**
-     * 为每一个新引入的代充 Agent 模块自动生成默认数据库通道配置记录。
+     * 播种或回填代码内置代充模块（如 gemini、gpt）的默认名称、路由与内置标记，同时保留管理员已改过的配置。
      */
-    private void seedRegisteredAgentConfigsIfAbsent() {
+    private void seedOrUpgradeBuiltinAgentConfigs() throws Exception {
         String now = TimeFormatUtils.nowStandard();
         for (RechargeAgent agent : agentManager.listAllAgents()) {
             AgentDescriptor desc = agent.descriptor();
-            if (!agentChannelConfigRepository.existsById(desc.agentCode())) {
-                AgentChannelConfig cfg = new AgentChannelConfig();
+            String defaultRoute = AgentSpiConstants.DEFAULT_RECHARGE_ROUTE_PREFIX + desc.agentCode();
+            AgentChannelConfig cfg = agentChannelConfigRepository.findById(desc.agentCode()).orElse(null);
+
+            if (cfg == null) {
+                cfg = new AgentChannelConfig();
                 cfg.setAgentCode(desc.agentCode());
+                cfg.setAgentName(desc.agentName());
+                cfg.setBrandBadge(desc.brandBadge());
+                cfg.setSubtitle(desc.subtitle());
+                cfg.setRoutePath(defaultRoute);
+                cfg.setBuiltinFlag(true);
                 cfg.setEnabled(true);
                 cfg.setDriverMode(AgentDriverMode.SANDBOX);
                 cfg.setTokenGuideUrl(desc.defaultTokenGuideUrl());
                 cfg.setHowToRecharge(desc.defaultHowToRecharge());
                 cfg.setHowToGetToken(desc.defaultHowToGetToken());
                 cfg.setEstimatedDuration(desc.estimatedDuration());
+                cfg.setHighlightBadgesJson(objectMapper.writeValueAsString(desc.highlightBadges()));
                 cfg.setTimeoutSeconds(AgentSpiConstants.DEFAULT_REQUEST_TIMEOUT_SECONDS);
                 cfg.setSandboxStepDelayMs(AgentSpiConstants.DEFAULT_SANDBOX_STEP_DELAY_MS);
                 cfg.setSortOrder(desc.sortOrder());
                 cfg.setUpdatedAt(now);
                 agentChannelConfigRepository.save(cfg);
-                log.info("已为代充模块创建初始通道配置: agentCode={}, mode=SANDBOX", desc.agentCode());
+                log.info("已初始化内置代充类型配置: code={}, route={}", desc.agentCode(), defaultRoute);
+            } else {
+                boolean touched = false;
+                if (!cfg.isBuiltinFlag()) {
+                    cfg.setBuiltinFlag(true);
+                    touched = true;
+                }
+                if (cfg.getAgentName() == null || cfg.getAgentName().isBlank()) {
+                    cfg.setAgentName(desc.agentName());
+                    touched = true;
+                }
+                if (cfg.getBrandBadge() == null || cfg.getBrandBadge().isBlank()) {
+                    cfg.setBrandBadge(desc.brandBadge());
+                    touched = true;
+                }
+                if (cfg.getSubtitle() == null || cfg.getSubtitle().isBlank()) {
+                    cfg.setSubtitle(desc.subtitle());
+                    touched = true;
+                }
+                if (cfg.getRoutePath() == null || cfg.getRoutePath().isBlank()) {
+                    cfg.setRoutePath(defaultRoute);
+                    touched = true;
+                }
+                if (cfg.getHighlightBadgesJson() == null || cfg.getHighlightBadgesJson().isBlank()
+                        || CardTaskConstants.EMPTY_JSON_ARRAY.equals(cfg.getHighlightBadgesJson())) {
+                    cfg.setHighlightBadgesJson(objectMapper.writeValueAsString(desc.highlightBadges()));
+                    touched = true;
+                }
+                if (touched) {
+                    cfg.setUpdatedAt(now);
+                    agentChannelConfigRepository.save(cfg);
+                }
             }
         }
     }
 
-    /**
-     * 当套餐表为空时播种 Gemini Pro、Gemini Ultra 与 ChatGPT Plus 三个开箱即用示例套餐。
-     */
     private void seedDefaultPlansIfEmpty() throws Exception {
         if (rechargePlanRepository.count() > 0) {
             return;

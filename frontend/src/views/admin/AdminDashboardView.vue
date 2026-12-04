@@ -71,9 +71,9 @@ onMounted(loadSummary)
 
       <section class="panel-box">
         <div class="panel-head">
-          <h2>已注册代充 Agent 模块状态</h2>
+          <h2>代充类型与路由运行状态</h2>
           <router-link :to="ROUTE_PATHS.ADMIN_AGENTS" class="btn btn-outline btn-sm">
-            <span>管理通道配置</span>
+            <span>管理代充类型</span>
             <SvgIcon name="arrow-right" :size="14" />
           </router-link>
         </div>
@@ -83,10 +83,10 @@ onMounted(loadSummary)
             <div class="ag-top">
               <div>
                 <strong>{{ ag.agentName }}</strong>
-                <span class="mono ag-code">模块编码: {{ ag.agentCode }}</span>
+                <span class="mono ag-code">编码: {{ ag.agentCode }} · 路由: {{ ag.routePath }}</span>
               </div>
               <span class="badge" :class="ag.enabled ? 'badge-success' : 'badge-warning'">
-                {{ ag.enabled ? '门户已启用' : '已停用隐藏' }}
+                {{ ag.enabled ? '门户已开启' : '已关闭隐藏' }}
               </span>
             </div>
             <div class="ag-meta">

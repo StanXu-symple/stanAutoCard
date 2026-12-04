@@ -191,4 +191,81 @@ public final class AgentSpiConstants {
      * 健康检查正常说明文案（远程 HTTP 模式）。
      */
     public static final String MSG_HEALTH_REMOTE_OK = "远程 HTTP 上游通道配置完整";
+
+    // ==================== 动态可配置代充类型通用常量 ====================
+
+    /**
+     * 动态代充类型默认路由前缀。
+     */
+    public static final String DEFAULT_RECHARGE_ROUTE_PREFIX = "/recharge/";
+
+    /**
+     * 动态代充类型默认主凭据字段键名。
+     */
+    public static final String DEFAULT_DYNAMIC_TOKEN_KEY = "authToken";
+
+    /**
+     * 动态代充类型默认主凭据字段标题。
+     */
+    public static final String DEFAULT_DYNAMIC_TOKEN_LABEL = "授权凭据 / Token";
+
+    /**
+     * 动态代充类型默认主凭据占位提示。
+     */
+    public static final String DEFAULT_DYNAMIC_TOKEN_PLACEHOLDER = "请粘贴取号页面返回的授权 Token 或账号会话凭据";
+
+    /**
+     * 动态代充类型默认主凭据底部安全提示。
+     */
+    public static final String DEFAULT_DYNAMIC_TOKEN_HELPER = "系统仅将该一次性授权凭据用于会员订阅开通核验，全程脱敏审计。";
+
+    /**
+     * 动态代充类型默认选填账号核对字段键名。
+     */
+    public static final String DEFAULT_DYNAMIC_ACCOUNT_KEY = "accountHint";
+
+    /**
+     * 动态代充类型默认选填账号核对字段标题。
+     */
+    public static final String DEFAULT_DYNAMIC_ACCOUNT_LABEL = "目标账号标识 / 邮箱（选填核对）";
+
+    /**
+     * 动态代充类型默认选填账号占位提示。
+     */
+    public static final String DEFAULT_DYNAMIC_ACCOUNT_PLACEHOLDER = "选填，仅用于回执单核对归属账号";
+
+    /**
+     * 动态凭据最小长度阈值。
+     */
+    public static final int MIN_DYNAMIC_CREDENTIAL_LENGTH = 6;
+
+    /**
+     * 动态凭据最大长度阈值。
+     */
+    public static final int MAX_DYNAMIC_CREDENTIAL_LENGTH = 32768;
+
+    /**
+     * 动态必填字段缺失提示模板。
+     */
+    public static final String ERR_DYNAMIC_FIELD_REQUIRED = "请填写必填项：%s";
+
+    /**
+     * 动态主凭据长度过短提示模板。
+     */
+    public static final String ERR_DYNAMIC_FIELD_TOO_SHORT = "[%s] 内容长度过短（至少 %d 个字符），请检查是否复制完整";
+
+    /**
+     * 动态代充沙箱阶段日志：凭据预检通过模板。
+     */
+    public static final String LOG_DYNAMIC_ELIGIBILITY_OK = "[%s] 授权凭据校验通过，目标账号满足开通条件";
+
+    /**
+     * 动态代充沙箱阶段日志：提交开通请求模板。
+     */
+    public static final String LOG_DYNAMIC_SUBMIT_CHANNEL = "已向 [%s] 订阅通道提交套餐 [%s] 开通请求";
+
+    /**
+     * 动态代充沙箱阶段日志：开通完成模板。
+     */
+    public static final String LOG_DYNAMIC_SUCCESS_FINAL = "[%s] 会员权益已成功激活到账，请前往对应官方平台刷新查看";
 }

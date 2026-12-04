@@ -158,6 +158,8 @@ public class AdminAuthAndDashboardService {
                 .map(cfg -> new AdminDtos.AgentStatusBrief(
                         cfg.agentCode(),
                         cfg.agentName(),
+                        cfg.routePath(),
+                        cfg.builtin(),
                         cfg.enabled(),
                         cfg.driverMode().name(),
                         cfg.driverModeLabel(),

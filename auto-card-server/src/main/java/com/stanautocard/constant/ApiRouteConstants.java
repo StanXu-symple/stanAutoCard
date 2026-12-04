@@ -59,6 +59,11 @@ public final class ApiRouteConstants {
     public static final String PUBLIC_AGENT_WORKBENCH = "/agents/{agentCode}";
 
     /**
+     * 按自定义路由路径（routePath）解析代充业务工作台元数据。
+     */
+    public static final String PUBLIC_AGENT_RESOLVE = "/agents-resolve";
+
+    /**
      * 步骤 1：验证卡密有效性并返回所属业务与套餐信息。
      */
     public static final String PUBLIC_VERIFY_CARD = "/recharge/verify-card";
@@ -179,6 +184,16 @@ public final class ApiRouteConstants {
      * 更新指定 Agent 模块启停、驱动模式与加密上游通道配置路由。
      */
     public static final String ADMIN_AGENT_CONFIG = "/agents/{agentCode}/config";
+
+    /**
+     * 快速切换指定代充类型的门户开启/关闭状态路由。
+     */
+    public static final String ADMIN_AGENT_TOGGLE = "/agents/{agentCode}/toggle";
+
+    /**
+     * 删除动态新增的自定义代充类型路由。
+     */
+    public static final String ADMIN_AGENT_BY_CODE = "/agents/{agentCode}";
 
     /**
      * 主动执行指定 Agent 模块健康检查路由。

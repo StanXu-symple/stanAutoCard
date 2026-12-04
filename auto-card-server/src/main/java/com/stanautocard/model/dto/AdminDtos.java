@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
- * 管理后台鉴权、仪表盘、套餐、卡密库存、任务审计与 Agent 配置相关 DTO 集合。
+ * 管理后台鉴权、仪表盘、套餐、卡密库存、任务审计与代充类型动态管理相关 DTO 集合。
  */
 public final class AdminDtos {
 
@@ -82,11 +82,13 @@ public final class AdminDtos {
     }
 
     /**
-     * 仪表盘展示的各已注册 Agent 运行摘要。
+     * 仪表盘展示的各代充类型运行摘要。
      */
     public record AgentStatusBrief(
             String agentCode,
             String agentName,
+            String routePath,
+            boolean builtin,
             boolean enabled,
             String driverMode,
             String driverModeLabel,
@@ -99,7 +101,7 @@ public final class AdminDtos {
      * 新建或编辑套餐档位请求体。
      */
     public record SavePlanRequest(
-            @NotBlank(message = "请选择所属代充 Agent 模块")
+            @NotBlank(message = "请选择所属代充类型")
             String agentCode,
             @NotBlank(message = "请输入套餐名称")
             String planName,
@@ -234,11 +236,13 @@ public final class AdminDtos {
     }
 
     /**
-     * 管理后台 Agent 模块与加密通道配置详情视图（敏感密钥仅返回是否已配置布尔位与掩码）。
+     * 管理后台代充类型与加密通道配置完整视图。
      */
     public record AdminAgentConfigView(
             String agentCode,
             String agentName,
+            String routePath,
+            boolean builtin,
             String brandBadge,
             String subtitle,
             boolean enabled,
@@ -253,9 +257,12 @@ public final class AdminDtos {
             String howToRecharge,
             String howToGetToken,
             String estimatedDuration,
+            List<String> highlightBadges,
             Integer timeoutSeconds,
             Long sandboxStepDelayMs,
             Integer sortOrder,
+            long planCount,
+            long cardCount,
             boolean healthy,
             String healthDetail,
             List<CredentialFieldSpec> credentialFields,
@@ -264,9 +271,49 @@ public final class AdminDtos {
     }
 
     /**
-     * 更新指定 Agent 通道配置请求体（apiKey / callbackSecret 留空则保持原加密值不变，clear* 为 true 则清空）。
+     * 后台动态新增自定义代充类型请求体（如新增 Claude 代充 / Cursor 代充）。
+     */
+    public record CreateAgentTypeRequest(
+            @NotBlank(message = "请输入代充类型唯一编码（如 claude）")
+            String agentCode,
+            @NotBlank(message = "请输入代充类型显示名称（如 Claude 代充）")
+            String agentName,
+            String routePath,
+            String brandBadge,
+            String subtitle,
+            boolean enabled,
+            AgentDriverMode driverMode,
+            String upstreamApiUrl,
+            String newApiKey,
+            String newCallbackSecret,
+            String tokenGuideUrl,
+            String howToRecharge,
+            String howToGetToken,
+            String estimatedDuration,
+            List<String> highlightBadges,
+            List<CredentialFieldSpec> credentialFields,
+            Integer timeoutSeconds,
+            Long sandboxStepDelayMs,
+            Integer sortOrder
+    ) {
+    }
+
+    /**
+     * 快速开启或关闭指定代充类型入口请求体。
+     */
+    public record ToggleAgentRequest(
+            boolean enabled
+    ) {
+    }
+
+    /**
+     * 更新指定代充类型及通道配置请求体。
      */
     public record UpdateAgentConfigRequest(
+            String agentName,
+            String routePath,
+            String brandBadge,
+            String subtitle,
             boolean enabled,
             @NotNull(message = "请选择驱动模式")
             AgentDriverMode driverMode,
@@ -279,6 +326,8 @@ public final class AdminDtos {
             String howToRecharge,
             String howToGetToken,
             String estimatedDuration,
+            List<String> highlightBadges,
+            List<CredentialFieldSpec> credentialFields,
             Integer timeoutSeconds,
             Long sandboxStepDelayMs,
             Integer sortOrder

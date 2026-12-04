@@ -20,9 +20,14 @@ CREATE TABLE IF NOT EXISTS system_settings (
     updated_at    TEXT NOT NULL
 );
 
--- 3. 代充 Agent 通道运行时配置表：保存各业务模块启停、驱动模式与 AES-GCM 密文密钥
+-- 3. 代充类型与 Agent 通道配置表：统一承载内置模块（gemini/gpt）与后台动态新增的任意代充类型及路由配置
 CREATE TABLE IF NOT EXISTS agent_channel_configs (
     agent_code                TEXT PRIMARY KEY,
+    agent_name                TEXT,
+    brand_badge               TEXT,
+    subtitle                  TEXT,
+    route_path                TEXT,
+    builtin_flag              INTEGER NOT NULL DEFAULT 0,
     enabled                   INTEGER NOT NULL DEFAULT 1,
     driver_mode               TEXT    NOT NULL DEFAULT 'SANDBOX',
     upstream_api_url          TEXT,
@@ -32,27 +37,29 @@ CREATE TABLE IF NOT EXISTS agent_channel_configs (
     how_to_recharge           TEXT,
     how_to_get_token          TEXT,
     estimated_duration        TEXT,
+    highlight_badges_json     TEXT    NOT NULL DEFAULT '[]',
+    credential_fields_json    TEXT,
     timeout_seconds           INTEGER NOT NULL DEFAULT 60,
     sandbox_step_delay_ms     INTEGER NOT NULL DEFAULT 350,
     sort_order                INTEGER NOT NULL DEFAULT 10,
     updated_at                TEXT    NOT NULL
 );
 
--- 4. 代充套餐档位表：绑定对应的 Agent 模块编码、价格文案、权益列表与外链购卡地址
+-- 4. 代充套餐档位表：绑定对应的代充类型编码、价格文案、权益列表与外链购卡地址
 CREATE TABLE IF NOT EXISTS recharge_plans (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    agent_code   TEXT    NOT NULL,
-    plan_name    TEXT    NOT NULL,
-    tier_code    TEXT    NOT NULL,
-    price_text   TEXT    NOT NULL,
-    badge_text   TEXT,
-    description  TEXT,
-    features_json TEXT   NOT NULL DEFAULT '[]',
-    buy_url      TEXT,
-    status       TEXT    NOT NULL DEFAULT 'ACTIVE',
-    sort_order   INTEGER NOT NULL DEFAULT 10,
-    created_at   TEXT    NOT NULL,
-    updated_at   TEXT    NOT NULL
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    agent_code    TEXT    NOT NULL,
+    plan_name     TEXT    NOT NULL,
+    tier_code     TEXT    NOT NULL,
+    price_text    TEXT    NOT NULL,
+    badge_text    TEXT,
+    description   TEXT,
+    features_json TEXT    NOT NULL DEFAULT '[]',
+    buy_url       TEXT,
+    status        TEXT    NOT NULL DEFAULT 'ACTIVE',
+    sort_order    INTEGER NOT NULL DEFAULT 10,
+    created_at    TEXT    NOT NULL,
+    updated_at    TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_recharge_plans_agent_status ON recharge_plans (agent_code, status, sort_order);
 

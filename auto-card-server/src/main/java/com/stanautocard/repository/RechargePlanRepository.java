@@ -25,4 +25,9 @@ public interface RechargePlanRepository extends JpaRepository<RechargePlan, Long
      * 查询指定 Agent 模块下处于指定状态的套餐列表。
      */
     List<RechargePlan> findByAgentCodeAndStatusOrderBySortOrderAscIdAsc(String agentCode, PlanStatus status);
+
+    /**
+     * 统计指定代充类型下关联的套餐数量。
+     */
+    long countByAgentCode(String agentCode);
 }

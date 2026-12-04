@@ -25,6 +25,7 @@ export interface NavLinkItem {
 export interface PublicAgentSummary {
   agentCode: string
   agentName: string
+  routePath: string
   brandBadge: string
   subtitle: string
   estimatedDuration: string
@@ -35,6 +36,7 @@ export interface PublicPlanView {
   id: number
   agentCode: string
   agentName: string
+  agentRoutePath: string
   planName: string
   tierCode: string
   priceText: string
@@ -74,6 +76,7 @@ export interface CredentialFieldSpec {
 export interface AgentWorkbenchResponse {
   agentCode: string
   agentName: string
+  routePath: string
   brandBadge: string
   subtitle: string
   estimatedDuration: string
@@ -96,6 +99,7 @@ export interface VerifyCardResponse {
   activeTaskNo?: string
   agentCode: string
   agentName: string
+  agentRoutePath: string
   planId: number
   planName: string
   tierCode: string
@@ -140,6 +144,7 @@ export interface CardPublicStatusItem {
   redeemable: boolean
   agentCode?: string
   agentName?: string
+  agentRoutePath?: string
   planName?: string
   lastTaskNo?: string
   usedAt?: string
@@ -162,6 +167,8 @@ export interface AdminProfileResponse {
 export interface AgentStatusBrief {
   agentCode: string
   agentName: string
+  routePath: string
+  builtin: boolean
   enabled: boolean
   driverMode: string
   driverModeLabel: string
@@ -253,6 +260,8 @@ export interface AdminTaskView {
 export interface AdminAgentConfigView {
   agentCode: string
   agentName: string
+  routePath: string
+  builtin: boolean
   brandBadge: string
   subtitle: string
   enabled: boolean
@@ -267,9 +276,12 @@ export interface AdminAgentConfigView {
   howToRecharge: string
   howToGetToken: string
   estimatedDuration: string
+  highlightBadges: string[]
   timeoutSeconds: number
   sandboxStepDelayMs: number
   sortOrder: number
+  planCount: number
+  cardCount: number
   healthy: boolean
   healthDetail: string
   credentialFields: CredentialFieldSpec[]

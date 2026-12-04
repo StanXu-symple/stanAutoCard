@@ -5,9 +5,10 @@
 import { onMounted, reactive, ref } from 'vue'
 import SvgIcon from '@/components/SvgIcon.vue'
 import { API_ENDPOINTS } from '@/constants/uiConstants'
-import type { AdminTaskView, PageResult } from '@/types/api'
+import type { AdminAgentConfigView, AdminTaskView, PageResult } from '@/types/api'
 import { httpRequest } from '@/utils/http'
 
+const agents = ref<AdminAgentConfigView[]>([])
 const taskPage = ref<PageResult<AdminTaskView>>({
   items: [],
   page: 0,
@@ -16,6 +17,7 @@ const taskPage = ref<PageResult<AdminTaskView>>({
   totalPages: 0
 })
 const filters = reactive({
+  agentCode: '',
   status: '',
   keyword: '',
   page: 0
@@ -26,7 +28,11 @@ const errorMsg = ref<string>('')
 async function fetchTasks() {
   errorMsg.value = ''
   try {
+    if (agents.value.length === 0) {
+      agents.value = await httpRequest<AdminAgentConfigView[]>(API_ENDPOINTS.ADMIN_AGENTS)
+    }
     const params = new URLSearchParams()
+    if (filters.agentCode) params.set('agentCode', filters.agentCode)
     if (filters.status) params.set('status', filters.status)
     if (filters.keyword.trim()) params.set('keyword', filters.keyword.trim())
     params.set('page', String(filters.page))
@@ -73,6 +79,10 @@ async function handleResetCard(task: AdminTaskView) {
     </div>
 
     <div class="filter-bar">
+      <select v-model="filters.agentCode" class="select-control" style="max-width: 180px" @change="filters.page = 0; fetchTasks()">
+        <option value="">全部代充类型</option>
+        <option v-for="ag in agents" :key="ag.agentCode" :value="ag.agentCode">{{ ag.agentName }}</option>
+      </select>
       <select v-model="filters.status" class="select-control" style="max-width: 180px" @change="filters.page = 0; fetchTasks()">
         <option value="">全部任务状态</option>
         <option value="PROCESSING">代充执行中</option>
