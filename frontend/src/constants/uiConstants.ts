@@ -1,20 +1,22 @@
 /**
  * 前端全局路由、接口路径、本地存储键与轮询阈值常量定义。
- * 遵循全量字符串常量化规范，避免业务组件散落硬编码字面量。
+ * 前台门户包（8080 端口）与管理后台包（8081 端口）各自使用独立根路由空间，彻底物理隔离。
  */
 
 export const ROUTE_PATHS = {
+  // 前台公共门户与自助代充专用路由（仅存在于 dist/portal）
   PORTAL_HOME: '/',
   RECHARGE_BASE: '/recharge',
   RECHARGE_DETAIL: '/recharge/:agentCode',
-  ADMIN_ROOT: '/admin',
-  ADMIN_LOGIN: '/admin/login',
-  ADMIN_DASHBOARD: '/admin/dashboard',
-  ADMIN_PLANS: '/admin/plans',
-  ADMIN_CARDS: '/admin/cards',
-  ADMIN_TASKS: '/admin/tasks',
-  ADMIN_AGENTS: '/admin/agents',
-  ADMIN_SETTINGS: '/admin/settings'
+
+  // 管理后台专用根级路由（仅存在于 dist/admin，无需手动拼接 /admin 前缀）
+  ADMIN_LOGIN: '/login',
+  ADMIN_DASHBOARD: '/dashboard',
+  ADMIN_PLANS: '/plans',
+  ADMIN_CARDS: '/cards',
+  ADMIN_TASKS: '/tasks',
+  ADMIN_AGENTS: '/agents',
+  ADMIN_SETTINGS: '/settings'
 } as const
 
 export const API_ENDPOINTS = {

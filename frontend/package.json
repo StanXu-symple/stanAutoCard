@@ -2,11 +2,14 @@
   "name": "stan-auto-card-frontend",
   "private": true,
   "version": "1.0.0",
-  "description": "StanAutoCard 卡密核销与多业务 AI 代充门户前端（Vue 3 + Minimalist 设计系统）",
+  "description": "StanAutoCard 卡密核销与多业务 AI 代充门户前端（前后台双包物理隔离构建）",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "dev": "VITE_APP_TARGET=portal vite --port 5173",
+    "dev:admin": "VITE_APP_TARGET=admin vite --port 5174",
+    "build:portal": "VITE_APP_TARGET=portal vite build",
+    "build:admin": "VITE_APP_TARGET=admin vite build",
+    "build": "vue-tsc -b && npm run build:portal && npm run build:admin",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -74,9 +74,12 @@ class StanAutoCardIntegrationTest {
         assertEquals(GeminiAgentConstants.AGENT_CODE, portalData.path("agents").get(0).path("agentCode").asText());
         assertEquals(GptAgentConstants.AGENT_CODE, portalData.path("agents").get(1).path("agentCode").asText());
 
-        // 2. 验证双端口区域隔离：PUBLIC 区域严禁访问 /api/admin/** 与 /api/callback/**
+        // 2. 验证双端口双向区域隔离：PUBLIC 严禁访问 /api/admin/**，同时 ADMIN 严禁访问 /api/public/**
         mockMvc.perform(get(ApiRouteConstants.ADMIN_BASE + ApiRouteConstants.ADMIN_DASHBOARD_SUMMARY)
                         .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.PUBLIC.name()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(ApiRouteConstants.PUBLIC_BASE + ApiRouteConstants.PUBLIC_PORTAL_OVERVIEW)
+                        .header(HttpHeaderConstants.GATEWAY_ZONE_HEADER, GatewayZone.ADMIN.name()))
                 .andExpect(status().isForbidden());
 
         // 3. 管理员在 ADMIN 区域使用初始密码登录，验证首次登录强制改密拦截生效

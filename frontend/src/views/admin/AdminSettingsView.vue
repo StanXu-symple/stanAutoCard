@@ -5,11 +5,9 @@
 import { onMounted, reactive, ref } from 'vue'
 import SvgIcon from '@/components/SvgIcon.vue'
 import { API_ENDPOINTS } from '@/constants/uiConstants'
-import { usePortalStore } from '@/stores/portalStore'
 import type { NavLinkItem, PortalSettingsDto } from '@/types/api'
 import { httpRequest } from '@/utils/http'
 
-const portalStore = usePortalStore()
 const saving = ref<boolean>(false)
 const successMsg = ref<string>('')
 const errorMsg = ref<string>('')
@@ -60,7 +58,6 @@ async function handleSave() {
       body: JSON.stringify({ ...form, navLinks: cleanLinks })
     })
     Object.assign(form, saved)
-    await portalStore.fetchOverview(true)
     successMsg.value = '门户全局配置保存成功，前台已实时生效'
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : '保存失败'

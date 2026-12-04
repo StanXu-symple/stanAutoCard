@@ -40,13 +40,15 @@
   - 聚合挂载 `agent-common`、`gemini-agent`、`gpt-agent`；
   - 负责 SQLite 数据存储、AES-256-GCM 敏感通道密钥加解密、卡密库存生命周期、异步代充任务调度、管理后台鉴权与前后台双端口区域安全隔离。
 
-### 3. 单容器双端口物理隔离模型
-- **容器端口 `8080`（宿主机默认 `18083`）— 前台门户与自助代充端口：**
-  - Nginx 仅开放门户静态资源（`/`、`/recharge/*`）、健康检查 `/api/health` 与公共接口 `/api/public/**`；
-  - 物理屏蔽 `/admin`、`/api/admin/**` 与 `/api/callback/**`（直接返回 `404`），并在反向代理头注入受信任网关区域标识 `PUBLIC`。
-- **容器端口 `8081`（宿主机默认 `18084`）— 管理后台与上游回调端口：**
-  - Nginx 开放 `/admin`、`/api/admin/**`、`/api/callback/**` 及公共静态资源，并在反向代理头注入网关区域标识 `ADMIN`；
-  - Spring Boot 后端通过 `GatewayZoneInterceptor` 二次校验网关区域，实现纵深防御。
+### 3. 单容器双前端包 + 双端口双向物理隔离模型
+前端构建阶段拆分为两套完全独立的静态产物（`dist/portal` 与 `dist/admin`），配合双端口 Nginx 与后端 `GatewayZoneInterceptor` 实现彻底双向物理隔离：
+- **容器端口 `8080`（宿主机默认 `18083`）— 前台门户与自助代充专用端口：**
+  - 仅挂载 `dist/portal`（仅包含门户首页 `/` 与代充工作台 `/recharge/:agentCode` 组件，不含任何后台源码）；
+  - Nginx 仅开放 `/api/health` 与 `/api/public/**`（注入受信任区域头 `PUBLIC`），物理屏蔽所有后台路径、`/api/admin/**` 与 `/api/callback/**`（直接返回 `404`）。
+- **容器端口 `8081`（宿主机默认 `18084`）— 独立管理后台与上游回调专用端口：**
+  - 仅挂载 `dist/admin`（根路径 `/` 直接承载管理控制台与 `/login`、`/dashboard` 等路由，无需手动拼接 `/admin`，同时完全不含门户与卡充页面组件）；
+  - Nginx 仅开放 `/api/health`、`/api/admin/**` 与 `/api/callback/**`（注入受信任区域头 `ADMIN`），物理屏蔽 `/recharge/*` 与 `/api/public/**`；
+  - Spring Boot 后端通过 `GatewayZoneInterceptor` 执行双向区域二次校验（`PUBLIC` 禁调管理/回调，`ADMIN` 禁调公共门户 API）。
 
 ---
 

@@ -31,6 +31,11 @@ public final class MessageConstants {
      */
     public static final String ERR_GATEWAY_ZONE_DENIED = "当前端口仅开放公共门户服务，禁止访问管理或回调接口";
 
+    /**
+     * 网关区域反向隔离拦截提示（在管理后台专用端口尝试请求公共门户或代充接口时返回）。
+     */
+    public static final String ERR_ADMIN_ZONE_PUBLIC_API_DENIED = "当前端口为管理与回调专用端口，禁止访问公共门户或代充接口";
+
     // ==================== 管理员鉴权与密码安全文案 ====================
 
     /**

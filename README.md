@@ -28,9 +28,9 @@ stanAutoCard
 > **如何接入新的代充业务模块（例如 `claude-agent`）？**
 > 只需新建 Maven 子模块依赖 `agent-common`，编写 `@Component` 实现 `RechargeAgent` 接口并在 `auto-card-server/pom.xml` 中引入该模块依赖。系统启动时将自动发现注册该模块、自动播种默认通道配置，并在门户导航、代充工作台（`/recharge/claude`）与管理后台同步生效。
 
-### 3. 单容器双端口物理隔离与安全加固
-- **公共门户端口（容器内 `8080` / 默认宿主机 `18083`）：** 仅开放门户首页、自助代充工作台与 `/api/public/**` 接口；Nginx 物理阻断 `/admin`、`/api/admin/**` 与 `/api/callback/**`。
-- **管理后台与回调端口（容器内 `8081` / 默认宿主机 `18084`）：** 独立承载 `/admin` 管理控制台与 `/api/callback/agent/{agentCode}` 异步回调接口，配合后端 `GatewayZoneInterceptor` 双重校验。
+### 3. 单容器双前端包 + 双端口双向物理隔离
+- **公共门户与代充端口（容器内 `8080` / 默认宿主机 `18083`）：** 仅挂载 `dist/portal` 独立前端包，仅能访问门户首页（`/`）、自助代充工作台（`/recharge/*`）与 `/api/public/**`；物理屏蔽一切管理后台路径与接口。
+- **管理后台与回调端口（容器内 `8081` / 默认宿主机 `18084`）：** 仅挂载 `dist/admin` 独立前端包，**根路径 `/` 与 `/login` 直接进入管理控制台**（无需手动加 `/admin`），且物理剔除并阻断门户与卡密代充页面（`/recharge/*`、`/api/public/**`），配合后端 `GatewayZoneInterceptor` 实现前后台双向彻底隔离。
 - **加密与口令红线：** 上游 API 密钥与回调验签密钥均经 `SECRET_ENCRYPTION_KEY` 进行 **AES-256-GCM** 认证加密后落库；首次使用初始密码登录后台时强制要求修改为不少于 12 位的高强度新密码。
 
 ---
@@ -67,7 +67,7 @@ docker compose up -d
 - **公共门户首页：** `http://127.0.0.1:18083/`
 - **Gemini 代充工作台：** `http://127.0.0.1:18083/recharge/gemini`
 - **GPT 代充工作台：** `http://127.0.0.1:18083/recharge/gpt`
-- **管理后台控制台：** `http://127.0.0.1:18084/admin`
+- **独立管理后台控制台：** `http://127.0.0.1:18084/`（登录页 `/login`）
 
 ---
 

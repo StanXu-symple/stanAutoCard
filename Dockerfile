@@ -46,8 +46,9 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# 复制前端静态资源、双端口 Nginx 配置、后端可执行 JAR 与启动入口脚本
-COPY --from=frontend-builder /build/frontend/dist /usr/share/nginx/html
+# 分别复制前后台完全物理隔离的静态产物、双端口 Nginx 配置、后端可执行 JAR 与启动入口脚本
+COPY --from=frontend-builder /build/frontend/dist/portal /usr/share/nginx/html/portal
+COPY --from=frontend-builder /build/frontend/dist/admin /usr/share/nginx/html/admin
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=backend-builder /build/backend/auto-card-server/target/auto-card-server-*.jar /app/app.jar
 COPY docker/entrypoint.sh /app/entrypoint.sh
