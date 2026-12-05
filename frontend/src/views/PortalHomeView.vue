@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 极简主义（Minimalist）公共门户首页视图。
- * 对标 https://gmn.gptai.cc/ 功能布局，支持动态接入 Gemini 代充、GPT 代充及后续任意新 Agent 模块。
+ * 支持动态接入 Gemini 代充、GPT 代充及后续任意新 Agent 模块。
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -204,7 +204,7 @@ function isExternalUrl(url?: string): boolean {
         </div>
       </section>
 
-      <!-- 四栏快捷服务条（对标参考站充值服务导航） -->
+      <!-- 四栏快捷服务导航条 -->
       <nav class="service-strip-wrap" aria-label="充值服务">
         <div class="portal-container">
           <div class="service-strip">
@@ -364,7 +364,7 @@ function isExternalUrl(url?: string): boolean {
       </div>
     </footer>
 
-    <!-- 点击「立即充值」弹出的极简引导对话框（对标 gmn.gptai.cc 模态交互） -->
+    <!-- 点击「立即充值」弹出的极简引导对话框 -->
     <div
       v-if="showRechargeModal"
       class="modal-backdrop"

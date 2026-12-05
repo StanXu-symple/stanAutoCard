@@ -49,7 +49,7 @@ public final class CardTaskConstants {
     public static final int MAX_IMPORT_COUNT = 1000;
 
     /**
-     * 前台公共批量查询卡密状态单次最大允许条数（对标参考站最多 100 个）。
+     * 前台公共批量查询卡密状态单次最大允许条数（上限 100 条）。
      */
     public static final int MAX_PUBLIC_BATCH_QUERY_SIZE = 100;
 

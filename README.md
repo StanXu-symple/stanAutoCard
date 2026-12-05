@@ -2,7 +2,7 @@
 
 **StanAutoCard** 是一套面向 AI 会员订阅代充场景（如 **Google Gemini Pro / Ultra**、**OpenAI ChatGPT Plus / Pro** 等）打造的**多业务门户网站与三步自助卡密核销代充系统**。
 
-系统交互体验参考 `https://gmn.gptai.cc/`，前端基于 **Vue 3 + TypeScript** 并接入 **UI/UX Pro Max（Minimalist 瑞士极简风格）** 构建；后端基于 **JDK 17 + Spring Boot 3 + SQLite（WAL 模式）** 采用 Maven 多模块职责分离架构，支持零侵入横向接入更多代充产品线，并原生支持 **Docker + GitHub Actions + `kejilion.sh` 单容器双端口一键安装与无损更新**。
+前端基于 **Vue 3 + TypeScript** 并接入 **UI/UX Pro Max（Minimalist 瑞士极简风格）** 构建；后端基于 **JDK 17 + Spring Boot 3 + SQLite（WAL 模式）** 采用 Maven 多模块职责分离架构，支持零侵入横向接入更多代充产品线，并原生支持 **Docker + GitHub Actions + `kejilion.sh` 单容器双端口一键安装与无损更新**。
 
 ---
 
