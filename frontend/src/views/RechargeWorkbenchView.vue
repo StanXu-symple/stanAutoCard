@@ -8,7 +8,13 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SvgIcon from '@/components/SvgIcon.vue'
 import BatchCardQueryPanel from '@/components/BatchCardQueryPanel.vue'
-import { API_ENDPOINTS, ROUTE_PATHS, UI_THRESHOLDS, WORKBENCH_I18N } from '@/constants/uiConstants'
+import {
+  API_ENDPOINTS,
+  ROUTE_PATHS,
+  TUTORIAL_MENU_ITEMS,
+  UI_THRESHOLDS,
+  WORKBENCH_I18N
+} from '@/constants/uiConstants'
 import { usePortalStore } from '@/stores/portalStore'
 import type { AgentWorkbenchResponse, PublicAgentSummary, TaskProgressResponse, VerifyCardResponse } from '@/types/api'
 import { httpRequest } from '@/utils/http'
@@ -23,6 +29,8 @@ const pageError = ref<string>('')
 
 const currentStep = ref<1 | 2 | 3>(1)
 const switcherOpen = ref<boolean>(false)
+const tutorialMenuOpen = ref<boolean>(false)
+const tutorialMenuRef = ref<HTMLElement | null>(null)
 
 // 步骤 1 状态
 const cardCodeInput = ref<string>('')
@@ -98,13 +106,28 @@ async function loadWorkbenchData() {
   }
 }
 
-onMounted(loadWorkbenchData)
-onBeforeUnmount(stopPolling)
+function handleOutsideClick(event: MouseEvent) {
+  if (!tutorialMenuOpen.value) return
+  const target = event.target as Node | null
+  if (tutorialMenuRef.value && target && !tutorialMenuRef.value.contains(target)) {
+    tutorialMenuOpen.value = false
+  }
+}
+
+onMounted(() => {
+  loadWorkbenchData()
+  document.addEventListener('click', handleOutsideClick)
+})
+onBeforeUnmount(() => {
+  stopPolling()
+  document.removeEventListener('click', handleOutsideClick)
+})
 
 watch(
   () => route.path,
   () => {
     switcherOpen.value = false
+    tutorialMenuOpen.value = false
     loadWorkbenchData()
   }
 )
@@ -276,6 +299,38 @@ function copyText(val?: string) {
       </div>
 
       <div class="topbar-right">
+        <!-- 顶部「教程合集」下拉入口 -->
+        <div ref="tutorialMenuRef" class="switcher-wrap">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            aria-haspopup="menu"
+            :aria-expanded="tutorialMenuOpen"
+            @click="tutorialMenuOpen = !tutorialMenuOpen"
+          >
+            <SvgIcon name="book" :size="15" />
+            <span>{{ t.tutorialCollection }}</span>
+            <SvgIcon name="chevron-down" :size="14" />
+          </button>
+
+          <div v-if="tutorialMenuOpen" class="switcher-menu switcher-menu-right" role="menu">
+            <router-link
+              v-for="item in TUTORIAL_MENU_ITEMS"
+              :key="item.key"
+              :to="item.path"
+              class="switcher-item"
+              role="menuitem"
+              @click="tutorialMenuOpen = false"
+            >
+              <div>
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description }}</span>
+              </div>
+              <SvgIcon name="arrow-right" :size="14" />
+            </router-link>
+          </div>
+        </div>
+
         <button type="button" class="btn btn-outline btn-sm" @click="portalStore.toggleLocale()">
           <SvgIcon name="globe" :size="15" />
           <span>{{ portalStore.locale === 'zh' ? '中文 / EN' : 'EN / 中文' }}</span>
@@ -637,6 +692,13 @@ function copyText(val?: string) {
   gap: 8px;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .switcher-wrap {
   position: relative;
 }
@@ -653,12 +715,18 @@ function copyText(val?: string) {
   top: calc(100% + 6px);
   left: 0;
   z-index: 50;
-  min-width: 220px;
+  min-width: 240px;
   background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 6px;
   box-shadow: var(--shadow-overlay);
+}
+
+.switcher-menu-right {
+  left: auto;
+  right: 0;
+  min-width: 270px;
 }
 
 .switcher-item {

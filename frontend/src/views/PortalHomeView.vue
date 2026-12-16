@@ -6,6 +6,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import SvgIcon from '@/components/SvgIcon.vue'
+import PortalHeader from '@/components/PortalHeader.vue'
+import PortalFooter from '@/components/PortalFooter.vue'
 import BatchCardQueryPanel from '@/components/BatchCardQueryPanel.vue'
 import { ROUTE_PATHS } from '@/constants/uiConstants'
 import { usePortalStore } from '@/stores/portalStore'
@@ -71,60 +73,8 @@ function isExternalUrl(url?: string): boolean {
 
 <template>
   <div class="portal-page">
-    <!-- 顶部可选全局公告条 -->
-    <div v-if="overview?.noticeBanner" class="notice-strip">
-      <div class="portal-container notice-inner">
-        <SvgIcon name="zap" :size="15" />
-        <span>{{ overview.noticeBanner }}</span>
-      </div>
-    </div>
-
-    <!-- 极简粘性顶部导航栏 -->
-    <header class="site-header">
-      <div class="portal-container header-inner">
-        <router-link :to="ROUTE_PATHS.PORTAL_HOME" class="brand-link">
-          <span class="brand-mark">S</span>
-          <span class="brand-text">{{ overview?.brandName || 'StanAutoCard' }}</span>
-        </router-link>
-
-        <nav class="site-nav" aria-label="站点导航">
-          <button
-            v-for="agent in overview?.agents || []"
-            :key="agent.agentCode"
-            type="button"
-            class="nav-pill"
-            @click="navigateToAgentRoute(agent.routePath, agent.agentCode)"
-          >
-            {{ agent.agentName }}
-          </button>
-          <a href="#plans" class="nav-link">权益方案</a>
-          <a href="#card-query" class="nav-link">卡密查询</a>
-          <a
-            v-for="item in overview?.navLinks || []"
-            :key="`${item.label}-${item.url}`"
-            :href="item.url"
-            class="nav-link"
-            :target="item.external ? '_blank' : undefined"
-            :rel="item.external ? 'noopener noreferrer' : undefined"
-          >
-            <span>{{ item.label }}</span>
-            <SvgIcon v-if="item.external" name="external-link" :size="13" />
-          </a>
-        </nav>
-
-        <div class="header-actions">
-          <a
-            v-if="overview?.supportUrl"
-            :href="overview.supportUrl"
-            :target="isExternalUrl(overview.supportUrl) ? '_blank' : undefined"
-            rel="noopener noreferrer"
-            class="btn btn-outline btn-sm"
-          >
-            <span>联系我们</span>
-          </a>
-        </div>
-      </div>
-    </header>
+    <!-- 公共粘性顶部导航栏（含「教程合集」下拉子菜单） -->
+    <PortalHeader />
 
     <main class="portal-main">
       <!-- 双栏瑞士网格首屏 Hero -->
@@ -357,12 +307,7 @@ function isExternalUrl(url?: string): boolean {
     </main>
 
     <!-- 极简页脚 -->
-    <footer class="site-footer">
-      <div class="portal-container footer-inner">
-        <span>{{ overview?.footerCopyright || '© 2026 StanAutoCard · 官方正规渠道自助代充门户' }}</span>
-        <span class="footer-tagline">官方渠道 · 免密安全 · 即时核销</span>
-      </div>
-    </footer>
+    <PortalFooter />
 
     <!-- 点击「立即充值」弹出的极简引导对话框 -->
     <div
@@ -443,90 +388,6 @@ function isExternalUrl(url?: string): boolean {
   max-width: var(--container-portal);
   margin: 0 auto;
   padding: 0 var(--space-6);
-}
-
-.notice-strip {
-  background-color: var(--color-primary);
-  color: #ffffff;
-  font-size: 13px;
-  padding: 8px 0;
-}
-
-.notice-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.header-inner {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-  cursor: pointer;
-}
-
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-primary);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.nav-pill,
-.nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.nav-pill:hover,
-.nav-link:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-muted);
 }
 
 .portal-main {
@@ -862,21 +723,6 @@ function isExternalUrl(url?: string): boolean {
   padding: var(--space-12) 0;
 }
 
-.site-footer {
-  border-top: 1px solid var(--color-border);
-  padding: var(--space-6) 0;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
 .dialog-head {
   display: flex;
   align-items: center;
@@ -964,8 +810,8 @@ function isExternalUrl(url?: string): boolean {
 }
 
 @media (max-width: 600px) {
-  .site-nav {
-    display: none;
+  .portal-container {
+    padding: 0 var(--space-4);
   }
   .service-strip {
     grid-template-columns: 1fr;

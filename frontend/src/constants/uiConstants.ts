@@ -4,10 +4,13 @@
  */
 
 export const ROUTE_PATHS = {
-  // 前台公共门户与自助代充专用路由（仅存在于 dist/portal）
+  // 前台公共门户、自助代充与教程合集专用路由（仅存在于 dist/portal）
   PORTAL_HOME: '/',
   RECHARGE_BASE: '/recharge',
   RECHARGE_DETAIL: '/recharge/:agentCode',
+  TUTORIALS_BASE: '/tutorials',
+  TUTORIAL_2FA: '/tutorials/2fa',
+  TUTORIAL_RT_EXTRACT: '/tutorials/rt-extract',
 
   // 管理后台专用根级路由（仅存在于 dist/admin，无需手动拼接 /admin 前缀）
   ADMIN_LOGIN: '/login',
@@ -57,12 +60,51 @@ export const UI_THRESHOLDS = {
 } as const
 
 /**
+ * 顶部「教程合集」菜单及其子菜单配置项定义。
+ */
+export interface TutorialMenuItem {
+  key: string
+  title: string
+  description: string
+  path: string
+  icon: string
+}
+
+export const TUTORIAL_MENU_LABEL = '教程合集'
+
+export const TUTORIAL_MENU_ITEMS: readonly TutorialMenuItem[] = [
+  {
+    key: '2fa',
+    title: '2FA 取码站',
+    description: '本地离线计算 6 位动态码，支持三段账号串自动提取',
+    path: ROUTE_PATHS.TUTORIAL_2FA,
+    icon: 'shield'
+  },
+  {
+    key: 'rt-extract',
+    title: 'RT 提取教程',
+    description: '在自己电脑上安全提取 Google Antigravity RT 凭证',
+    path: ROUTE_PATHS.TUTORIAL_RT_EXTRACT,
+    icon: 'book'
+  }
+] as const
+
+/**
+ * 教程页相关官方开源工具外链常量（不包含任何第三方教程页面嵌入地址）。
+ */
+export const TUTORIAL_EXTERNAL_LINKS = {
+  ANTIGRAVITY_MANAGER_GITHUB: 'https://github.com/lbjlaq/Antigravity-Manager',
+  ANTIGRAVITY_OAUTH_NPM: 'https://www.npmjs.com/package/antigravity-oauth'
+} as const
+
+/**
  * 三步代充工作台中英文双语字典。
  */
 export const WORKBENCH_I18N = {
   zh: {
     backPortal: '返回门户',
     switchService: '切换服务',
+    tutorialCollection: '教程合集',
     officialChannel: '官方渠道',
     instantArrival: '极速到账',
     zeroPassword: '免密安全',
@@ -97,6 +139,7 @@ export const WORKBENCH_I18N = {
   en: {
     backPortal: 'Portal Home',
     switchService: 'Switch Service',
+    tutorialCollection: 'Tutorials',
     officialChannel: 'Official Channel',
     instantArrival: 'Fast Activation',
     zeroPassword: 'No Password Needed',
